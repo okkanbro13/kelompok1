@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+</head>
+
+<body>
+  
+</body>
+
+</html><!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tugas Kelompok — Sistem Penyiraman Otomatis</title>
+
+  <!-- Tema warna dan layout -->
+  <style>
+    :root {
+      --bg:#f3f7f2;
+      --card:#ffffff;
+      --accent:#2f6b4a;
+      --muted:#6a7b6a;
+      --glass: rgba(255,255,255,0.6);
+    }
+    body {
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      background: linear-gradient(180deg,var(--bg), #eef4ee 60%);
+      color:#213323;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:100vh;
+      padding:28px;
+    }
+    .wrap {
+      width:100%;
+      max-width:1000px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.95));
+      border-radius:16px;
+      box-shadow: 0 8px 30px rgba(20,40,20,0.08);
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      overflow:hidden;
+    }
+    .panel-left {
+      background: linear-gradient(180deg, rgba(47,107,74,0.07), rgba(47,107,74,0.02));
+      padding:26px;
+      position:relative;
+      border-right:1px solid rgba(47,107,74,0.1);
+    }
+    .brand {display:flex;align-items:center;gap:10px;margin-bottom:14px}
+    .logo {
+      background:linear-gradient(135deg,var(--accent),#6aa076);
+      color:white;font-weight:700;
+      border-radius:10px;width:50px;height:50px;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 4px 14px rgba(47,107,74,0.18);
+    }
+    .members{background:rgba(255,255,255,0.5);padding:12px;border-radius:10px;}
+    .member{display:flex;align-items:center;gap:10px;margin:6px 0}
+    .avatar{width:40px;height:40px;background:var(--glass);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:600}
+    .m-name{font-weight:600}
+    .m-id{font-size:13px;color:var(--muted)}
+    .panel-right{padding:26px}
+    textarea {
+      width:100%;height:320px;
+      border-radius:10px;border:1px dashed rgba(47,107,74,0.2);
+      padding:12px;font-family:ui-monospace,monospace;font-size:13px;
+      background:rgba(255,255,255,0.9);
+    }
+    .btn{padding:10px 14px;border-radius:10px;border:0;background:var(--accent);color:white;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(47,107,74,0.2)}
+    .modal-backdrop{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(8,20,12,0.4);display:flex;align-items:center;justify-content:center;z-index:60;}
+    .modal{background:white;border-radius:12px;max-width:900px;width:calc(100% - 48px);padding:20px;box-shadow:0 12px 40px rgba(12,30,12,0.25);}
+    .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:32px;background:var(--accent);color:white;padding:10px 20px;border-radius:30px;box-shadow:0 8px 20px rgba(47,107,74,0.25);font-weight:600;}
+  </style>
+
+  <!-- Prism.js untuk pewarnaan kode -->
+  <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-clike.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-cpp.min.js"></script>
+</head>
+
+<body>
+  <div class="wrap">
+    <!-- Panel kiri -->
+    <div class="panel-left">
+      <div class="brand">
+        <div class="logo">SMK</div>
+        <div>
+          <h2>Tugas Kelompok SMK</h2>
+          <p style="font-size:13px;color:#555">Tema: Sistem Penyiraman Otomatis — suasana tanaman</p>
+        </div>
+      </div>
+      <div class="members">
+        <div class="member"><div class="avatar">A</div><div><div class="m-name">Andika Muhammad Zacklin</div><div class="m-id">No: 4</div></div></div>
+        <div class="member"><div class="avatar">D</div><div><div class="m-name">Delvano Azzahri</div><div class="m-id">No: 8</div></div></div>
+        <div class="member"><div class="avatar">S</div><div><div class="m-name">Sari Kusuma</div><div class="m-id">No: 30</div></div></div>
+        <div class="member"><div class="avatar">Z</div><div><div class="m-name">Zahra Iklima</div><div class="m-id">No: 34</div></div></div>
+      </div>
+    </div>
+
+    <!-- Panel kanan -->
+    <div class="panel-right">
+      <h3 style="margin-top:0">Kode Program: Sistem Penyiraman Otomatis</h3>
+      <p style="font-size:13px;color:#555;margin-top:-5px;">Gunakan tombol di bawah untuk menampilkan dan menyalin kode berwarna.</p>
+
+      <textarea id="codeInput">
+/*******************************************************
+ *  SISTEM PENYIRAMAN TANAMAN OTOMATIS DENGAN JADWAL
+ *  Menggunakan: NodeMCU ESP8266 + Blynk IoT + Sensor Kelembapan
+ *  Fitur:
+ *  - Penyiraman otomatis jam 06:00 dan 18:00 selama 5 menit
+ *  - Penyiraman otomatis jika tanah kering
+ *  - Kontrol manual via smartphone (Blynk)
+ *******************************************************/
+
+#define BLYNK_TEMPLATE_ID "YourTemplateID"
+#define BLYNK_DEVICE_NAME "Penyiraman Otomatis"
+#define BLYNK_AUTH_TOKEN "YourAuthToken"  // Ganti dengan token Blynk kamu
+
+#include <ESP8266WiFi.h>
+#include <BlynkSimpleEsp8266.h>
+#include <NTPClient.h>
+#include <WiFiUdp.h>
+#include <TimeLib.h>
+
+char auth[] = BLYNK_AUTH_TOKEN;
+
+// === GANTI DENGAN DATA WIFI KAMU ===
+char ssid[] = "Nama_WiFi";
+char pass[] = "Password_WiFi";
+
+// === PIN KONFIGURASI ===
+#define SENSOR_PIN A0
+#define RELAY_PIN D1
+
+// === PARAMETER SISTEM ===
+int batasKering = 600;
+int nilaiSensor = 0;
+bool manualMode = false;
+bool pompaNyala = false;
+
+// === BLYNK Virtual Pin ===
+#define VPIN_SENSOR V1
+#define VPIN_BUTTON V2
+
+// === TIMER DAN JAM ===
+BlynkTimer timer;
+WiFiUDP ntpUDP;
+NTPClient waktu(ntpUDP, "pool.ntp.org", 25200, 60000);
+
+// ======== FUNGSI MEMBACA SENSOR ========
+void bacaSensor() {
+  nilaiSensor = analogRead(SENSOR_PIN);
+  Blynk.virtualWrite(VPIN_SENSOR, nilaiSensor);
+
+  if (!manualMode && !pompaNyala) {
+    if (nilaiSensor > batasKering) {
+      Serial.println("Tanah kering -> Pompa nyala otomatis");
+      hidupkanPompa();
+    }
+  }
+}
+
+// ======== FUNGSI POMPA ========
+void hidupkanPompa() {
+  digitalWrite(RELAY_PIN, HIGH);
+  pompaNyala = true;
+  Blynk.virtualWrite(VPIN_BUTTON, 1);
+  Serial.println("Pompa HIDUP");
+}
+
+void matikanPompa() {
+  digitalWrite(RELAY_PIN, LOW);
+  pompaNyala = false;
+  Blynk.virtualWrite(VPIN_BUTTON, 0);
+  Serial.println("Pompa MATI");
+}
+
+// ======== KONTROL MANUAL DARI BLYNK ========
+BLYNK_WRITE(VPIN_BUTTON) {
+  int tombol = param.asInt();
+  if (tombol == 1) {
+    manualMode = true;
+    hidupkanPompa();
+  } else {
+    manualMode = false;
+    matikanPompa();
+  }
+}
+
+// ======== PENYIRAMAN TERJADWAL ========
+void cekJadwal() {
+  waktu.update();
+  int jam = waktu.getHours();
+  int menit = waktu.getMinutes();
+
+  if ((jam == 6 || jam == 18) && menit == 0 && !pompaNyala) {
+    Serial.println("Jadwal penyiraman dimulai!");
+    hidupkanPompa();
+
+    timer.setTimeout(300000L, []() {
+      matikanPompa();
+      Serial.println("Penyiraman selesai (otomatis 5 menit).");
+    });
+  }
+}
+
+// ======== SETUP ========
+void setup() {
+  Serial.begin(9600);
+  pinMode(RELAY_PIN, OUTPUT);
+  digitalWrite(RELAY_PIN, LOW);
+
+  Blynk.begin(auth, ssid, pass);
+  waktu.begin();
+
+  timer.setInterval(2000L, bacaSensor);
+  timer.setInterval(60000L, cekJadwal);
+}
+
+// ======== LOOP ========
+void loop() {
+  Blynk.run();
+  timer.run();
+}
+      </textarea>
+
+      <div style="margin-top:12px;display:flex;gap:10px;">
+        <button id="showBtn" class="btn">Tampilkan & Salin</button>
+        <button id="clearBtn" class="btn ghost">Kosongkan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalRoot"></div>
+
+  <script>
+    const showBtn = document.getElementById('showBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const codeInput = document.getElementById('codeInput');
+    const modalRoot = document.getElementById('modalRoot');
+
+    function openModal(codeText) {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'modal-backdrop';
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.innerHTML = `
+        <h3>Kode Berwarna (Arduino)</h3>
+        <pre><code class="language-cpp">${Prism.highlight(codeText, Prism.languages.cpp, 'cpp')}</code></pre>
+        <div style="text-align:right;margin-top:12px;">
+          <button id="copyBtn" class="btn">Salin Kode</button>
+          <button id="closeBtn" class="btn ghost">Tutup</button>
+        </div>
+      `;
+      backdrop.appendChild(modal);
+      modalRoot.appendChild(backdrop);
+
+      modal.querySelector('#closeBtn').addEventListener('click',()=>backdrop.remove());
+      backdrop.addEventListener('click',(e)=>{if(e.target===backdrop)backdrop.remove()});
+      modal.querySelector('#copyBtn').addEventListener('click',async()=>{
+        try{
+          await navigator.clipboard.writeText(codeText);
+          showToast();
+          backdrop.remove();
+        }catch(e){alert('Gagal menyalin kode');}
+      });
+    }
+
+    function showToast(){
+      const t=document.createElement('div');
+      t.className='toast';
+      t.textContent='Terima kasih — kode berhasil disalin ✅';
+      document.body.appendChild(t);
+      setTimeout(()=>t.remove(),2000);
+    }
+
+    showBtn.addEventListener('click',()=>{
+      openModal(codeInput.value);
+    });
+    clearBtn.addEventListener('click',()=>{
+      if(confirm('Hapus semua teks?')) codeInput.value='';
+    });
+  </script>
+</body>
+</html>
